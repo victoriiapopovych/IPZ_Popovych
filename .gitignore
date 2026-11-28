@@ -12,6 +12,7 @@ env/
 # Environment variables
 .env
 .env.*
+!.env.example
 
 # Testing
 .pytest_cache/
@@ -29,3 +30,7 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Logs
+logs/
+*.log
