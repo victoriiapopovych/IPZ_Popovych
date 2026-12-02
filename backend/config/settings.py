@@ -57,7 +57,7 @@ INSTALLED_APPS = [
     "schedule",
     "grades",
     "events",
-    "notifications",
+    "notifications.apps.NotificationsConfig",
     "audit",
 ]
 

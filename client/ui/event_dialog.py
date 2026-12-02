@@ -12,202 +12,554 @@ from PySide6.QtWidgets import (
 
 
 class EventDetailsDialog(QDialog):
-    """Reusable event details window.
-
-    The dialog is intentionally kept alive and hidden instead of destroyed.
-    This avoids Qt object-lifetime issues when opening/closing it repeatedly.
-    """
+    """Styled dialog for displaying university event details."""
 
     def __init__(self, parent=None):
-        # Keep this dialog independent from MainWindow lifetime.
-        super().__init__(None)
+        super().__init__(parent)
 
-        self._owner = parent
         self.event = {}
 
         self.setObjectName("eventDialog")
         self.setWindowTitle("Event details")
-        self.setWindowFlag(Qt.WindowType.Dialog, True)
-        self.setWindowFlag(Qt.WindowType.WindowCloseButtonHint, True)
-        self.setModal(False)
-        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
 
-        self.setMinimumSize(620, 500)
-        self.resize(660, 540)
+        self.setModal(True)
+
+        self.setMinimumSize(650, 540)
+        self.resize(680, 570)
+
+        self.setWindowFlag(
+            Qt.WindowType.WindowContextHelpButtonHint,
+            False,
+        )
 
         self._build_ui()
 
+    # =====================================================
+    # UI
+    # =====================================================
+
     def _build_ui(self):
         root = QVBoxLayout(self)
-        root.setContentsMargins(28, 26, 28, 24)
+
+        root.setContentsMargins(
+            28,
+            26,
+            28,
+            24,
+        )
+
         root.setSpacing(16)
 
-        top = QHBoxLayout()
+        # =================================================
+        # HEADER
+        # =================================================
 
-        self.category_label = QLabel("Other")
-        self.category_label.setObjectName("eventDialogCategory")
-        top.addWidget(self.category_label)
+        header = QFrame()
 
-        top.addStretch()
-
-        self.important_label = QLabel("IMPORTANT")
-        self.important_label.setObjectName("eventDialogImportant")
-        self.important_label.hide()
-        top.addWidget(self.important_label)
-
-        root.addLayout(top)
-
-        self.title_label = QLabel("University event")
-        self.title_label.setObjectName("eventDialogTitle")
-        self.title_label.setWordWrap(True)
-        root.addWidget(self.title_label)
-
-        separator = QFrame()
-        separator.setObjectName("eventDialogSeparator")
-        separator.setFixedHeight(1)
-        root.addWidget(separator)
-
-        self.date_value = self._info_block(root, "DATE & TIME")
-        self.end_frame, self.end_value = self._optional_info_block(root, "ENDS")
-        self.location_value = self._info_block(root, "LOCATION")
-
-        description_caption = QLabel("DESCRIPTION")
-        description_caption.setObjectName("eventDialogCaption")
-        root.addWidget(description_caption)
-
-        self.description_label = QLabel("No description.")
-        self.description_label.setObjectName("eventDialogDescription")
-        self.description_label.setWordWrap(True)
-        self.description_label.setAlignment(
-            Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft
+        header.setObjectName(
+            "eventDialogHeader"
         )
-        self.description_label.setMinimumHeight(90)
-        root.addWidget(self.description_label, 1)
+
+        header_layout = QVBoxLayout(
+            header
+        )
+
+        header_layout.setContentsMargins(
+            20,
+            18,
+            20,
+            18,
+        )
+
+        header_layout.setSpacing(
+            10
+        )
+
+        badges = QHBoxLayout()
+
+        self.category_label = QLabel(
+            "Other"
+        )
+
+        self.category_label.setObjectName(
+            "eventDialogCategory"
+        )
+
+        badges.addWidget(
+            self.category_label
+        )
+
+        badges.addStretch()
+
+        self.important_label = QLabel(
+            "IMPORTANT"
+        )
+
+        self.important_label.setObjectName(
+            "eventDialogImportant"
+        )
+
+        self.important_label.hide()
+
+        badges.addWidget(
+            self.important_label
+        )
+
+        header_layout.addLayout(
+            badges
+        )
+
+        self.title_label = QLabel(
+            "University event"
+        )
+
+        self.title_label.setObjectName(
+            "eventDialogTitle"
+        )
+
+        self.title_label.setWordWrap(
+            True
+        )
+
+        header_layout.addWidget(
+            self.title_label
+        )
+
+        subtitle = QLabel(
+            "University event information"
+        )
+
+        subtitle.setObjectName(
+            "eventDialogSubtitle"
+        )
+
+        header_layout.addWidget(
+            subtitle
+        )
+
+        root.addWidget(
+            header
+        )
+
+        # =================================================
+        # DATE AND END
+        # =================================================
+
+        time_row = QHBoxLayout()
+
+        time_row.setSpacing(
+            12
+        )
+
+        self.start_frame, self.date_value = (
+            self._create_info_card(
+                "STARTS"
+            )
+        )
+
+        self.end_frame, self.end_value = (
+            self._create_info_card(
+                "ENDS"
+            )
+        )
+
+        time_row.addWidget(
+            self.start_frame,
+            1,
+        )
+
+        time_row.addWidget(
+            self.end_frame,
+            1,
+        )
+
+        root.addLayout(
+            time_row
+        )
+
+        # =================================================
+        # LOCATION
+        # =================================================
+
+        (
+            self.location_frame,
+            self.location_value,
+        ) = self._create_info_card(
+            "LOCATION"
+        )
+
+        root.addWidget(
+            self.location_frame
+        )
+
+        # =================================================
+        # DESCRIPTION
+        # =================================================
+
+        description_card = QFrame()
+
+        description_card.setObjectName(
+            "eventDialogDescriptionCard"
+        )
+
+        description_layout = QVBoxLayout(
+            description_card
+        )
+
+        description_layout.setContentsMargins(
+            16,
+            14,
+            16,
+            16,
+        )
+
+        description_layout.setSpacing(
+            8
+        )
+
+        description_caption = QLabel(
+            "DESCRIPTION"
+        )
+
+        description_caption.setObjectName(
+            "eventDialogCaption"
+        )
+
+        self.description_label = QLabel(
+            "No description."
+        )
+
+        self.description_label.setObjectName(
+            "eventDialogDescription"
+        )
+
+        self.description_label.setWordWrap(
+            True
+        )
+
+        self.description_label.setAlignment(
+            Qt.AlignmentFlag.AlignTop
+            | Qt.AlignmentFlag.AlignLeft
+        )
+
+        self.description_label.setMinimumHeight(
+            90
+        )
+
+        description_layout.addWidget(
+            description_caption
+        )
+
+        description_layout.addWidget(
+            self.description_label,
+            1,
+        )
+
+        root.addWidget(
+            description_card,
+            1,
+        )
+
+        # =================================================
+        # FOOTER
+        # =================================================
+
+        footer_separator = QFrame()
+
+        footer_separator.setObjectName(
+            "eventDialogFooterSeparator"
+        )
+
+        footer_separator.setFixedHeight(
+            1
+        )
+
+        root.addWidget(
+            footer_separator
+        )
 
         actions = QHBoxLayout()
+
+        hint = QLabel(
+            "StudentHub • University Events"
+        )
+
+        hint.setObjectName(
+            "eventDialogFooterText"
+        )
+
+        actions.addWidget(
+            hint
+        )
+
         actions.addStretch()
 
-        close_button = QPushButton("Close")
-        close_button.setObjectName("dialogCloseButton")
-        close_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        close_button.clicked.connect(self.hide)
-        actions.addWidget(close_button)
-
-        root.addLayout(actions)
-
-    def _info_block(self, root, caption):
-        frame = QFrame()
-        frame.setObjectName("eventDialogInfo")
-
-        layout = QVBoxLayout(frame)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(4)
-
-        caption_label = QLabel(caption)
-        caption_label.setObjectName("eventDialogCaption")
-        layout.addWidget(caption_label)
-
-        value_label = QLabel("—")
-        value_label.setObjectName("eventDialogValue")
-        value_label.setWordWrap(True)
-        layout.addWidget(value_label)
-
-        root.addWidget(frame)
-        return value_label
-
-    def _optional_info_block(self, root, caption):
-        frame = QFrame()
-        frame.setObjectName("eventDialogInfo")
-
-        layout = QVBoxLayout(frame)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(4)
-
-        caption_label = QLabel(caption)
-        caption_label.setObjectName("eventDialogCaption")
-        layout.addWidget(caption_label)
-
-        value_label = QLabel("—")
-        value_label.setObjectName("eventDialogValue")
-        value_label.setWordWrap(True)
-        layout.addWidget(value_label)
-
-        root.addWidget(frame)
-        return frame, value_label
-
-    def set_event(self, event):
-        self.event = event if isinstance(event, dict) else {}
-
-        self.category_label.setText(
-            self._format_category(self.event.get("category"))
-        )
-        self.title_label.setText(
-            self._safe_text(self.event.get("title"), "University event")
-        )
-        self.date_value.setText(
-            self._format_datetime(self.event.get("starts_at"))
-        )
-        self.location_value.setText(
-            self._safe_text(self.event.get("location"), "Not specified")
-        )
-        self.description_label.setText(
-            self._safe_text(self.event.get("description"), "No description.")
+        close_button = QPushButton(
+            "Close"
         )
 
-        ends_at = self.event.get("ends_at")
-        if ends_at:
-            self.end_value.setText(self._format_datetime(ends_at))
-            self.end_frame.show()
-        else:
-            self.end_value.setText("—")
-            self.end_frame.hide()
+        close_button.setObjectName(
+            "dialogCloseButton"
+        )
 
-        self.important_label.setVisible(self._is_important(self.event))
+        close_button.setFixedSize(
+            120,
+            40,
+        )
 
-        # Adjust title each time so the OS window is clearly identifiable.
-        event_title = self._safe_text(self.event.get("title"), "Event")
-        self.setWindowTitle(f"Event details — {event_title}")
+        close_button.setCursor(
+            Qt.CursorShape.PointingHandCursor
+        )
 
-    def show_event(self, event):
-        self.set_event(event)
-        self.show()
+        close_button.clicked.connect(
+            self.accept
+        )
 
-    def closeEvent(self, event):
-        # Never destroy the window from the title-bar X either.
-        event.ignore()
-        self.hide()
+        actions.addWidget(
+            close_button
+        )
+
+        root.addLayout(
+            actions
+        )
+
+    # =====================================================
+    # INFO CARD
+    # =====================================================
 
     @staticmethod
-    def _is_important(event):
+    def _create_info_card(
+        caption,
+    ):
+        frame = QFrame()
+
+        frame.setObjectName(
+            "eventDialogInfo"
+        )
+
+        layout = QVBoxLayout(
+            frame
+        )
+
+        layout.setContentsMargins(
+            16,
+            12,
+            16,
+            12,
+        )
+
+        layout.setSpacing(
+            5
+        )
+
+        caption_label = QLabel(
+            caption
+        )
+
+        caption_label.setObjectName(
+            "eventDialogCaption"
+        )
+
+        value_label = QLabel(
+            "—"
+        )
+
+        value_label.setObjectName(
+            "eventDialogValue"
+        )
+
+        value_label.setWordWrap(
+            True
+        )
+
+        layout.addWidget(
+            caption_label
+        )
+
+        layout.addWidget(
+            value_label
+        )
+
+        return frame, value_label
+
+    # =====================================================
+    # EVENT DATA
+    # =====================================================
+
+    def set_event(
+        self,
+        event,
+    ):
+        self.event = (
+            event
+            if isinstance(
+                event,
+                dict,
+            )
+            else {}
+        )
+
+        self.category_label.setText(
+            self._format_category(
+                self.event.get(
+                    "category"
+                )
+            )
+        )
+
+        event_title = self._safe_text(
+            self.event.get(
+                "title"
+            ),
+            "University event",
+        )
+
+        self.title_label.setText(
+            event_title
+        )
+
+        self.date_value.setText(
+            self._format_datetime(
+                self.event.get(
+                    "starts_at"
+                )
+            )
+        )
+
+        ends_at = self.event.get(
+            "ends_at"
+        )
+
+        if ends_at:
+            self.end_value.setText(
+                self._format_datetime(
+                    ends_at
+                )
+            )
+
+            self.end_frame.show()
+
+        else:
+            self.end_value.setText(
+                "Not specified"
+            )
+
+            self.end_frame.show()
+
+        self.location_value.setText(
+            self._safe_text(
+                self.event.get(
+                    "location"
+                ),
+                "Not specified",
+            )
+        )
+
+        self.description_label.setText(
+            self._safe_text(
+                self.event.get(
+                    "description"
+                ),
+                "No description.",
+            )
+        )
+
+        self.important_label.setVisible(
+            self._is_important(
+                self.event
+            )
+        )
+
+        self.setWindowTitle(
+            f"Event details — {event_title}"
+        )
+
+    def show_event(
+        self,
+        event,
+    ):
+        self.set_event(
+            event
+        )
+
+        return self.exec()
+
+    # =====================================================
+    # HELPERS
+    # =====================================================
+
+    @staticmethod
+    def _is_important(
+        event,
+    ):
         return bool(
             event.get(
                 "important",
-                event.get("is_important", False),
+                event.get(
+                    "is_important",
+                    False,
+                ),
             )
         )
 
     @staticmethod
-    def _safe_text(value, default):
+    def _safe_text(
+        value,
+        default,
+    ):
         if value is None:
             return default
-        text = str(value).strip()
-        return text or default
+
+        text = str(
+            value
+        ).strip()
+
+        return (
+            text
+            or default
+        )
 
     @staticmethod
-    def _format_category(category):
+    def _format_category(
+        category,
+    ):
         if not category:
             return "Other"
-        return str(category).replace("_", " ").title()
+
+        return (
+            str(category)
+            .replace(
+                "_",
+                " ",
+            )
+            .title()
+        )
 
     @staticmethod
-    def _format_datetime(value):
+    def _format_datetime(
+        value,
+    ):
         if not value:
             return "Not specified"
 
         try:
             parsed = datetime.fromisoformat(
-                str(value).replace("Z", "+00:00")
+                str(value).replace(
+                    "Z",
+                    "+00:00",
+                )
             )
-            return parsed.astimezone().strftime("%d %B %Y, %H:%M")
-        except (ValueError, TypeError):
+
+            return (
+                parsed
+                .astimezone()
+                .strftime(
+                    "%d %b %Y • %H:%M"
+                )
+            )
+
+        except (
+            ValueError,
+            TypeError,
+        ):
             return str(value)

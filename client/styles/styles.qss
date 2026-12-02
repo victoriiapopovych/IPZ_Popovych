@@ -1503,92 +1503,6 @@ QLabel#eventsEmptyLabel {
 
 
 /* =========================================================
-   EVENT DIALOG
-   ========================================================= */
-
-QDialog#eventDialog {
-    background-color: #0D0D10;
-}
-
-QLabel#eventDialogCategory {
-    color: #FF6677;
-    font-size: 10px;
-    font-weight: 800;
-}
-
-QLabel#eventDialogImportant {
-    color: #FFFFFF;
-    background-color: #B8152E;
-    border: 1px solid #EE3C52;
-    border-radius: 7px;
-    padding: 4px 9px;
-    font-size: 9px;
-    font-weight: 800;
-}
-
-QLabel#eventDialogTitle {
-    color: #FFFFFF;
-    font-size: 25px;
-    font-weight: 800;
-}
-
-QFrame#eventDialogSeparator {
-    background-color: #4A252D;
-}
-
-QFrame#eventDialogInfo {
-    background-color: #151216;
-    border: 1px solid #38272C;
-    border-radius: 9px;
-}
-
-QLabel#eventDialogCaption {
-    color: #FF596B;
-    font-size: 9px;
-    font-weight: 800;
-}
-
-QLabel#eventDialogValue {
-    color: #FFFFFF;
-    font-size: 12px;
-}
-
-QLabel#eventDialogDescription {
-    color: #EEE0E2;
-    background-color: #121114;
-    border: 1px solid #38272C;
-    border-radius: 9px;
-    padding: 13px;
-    font-size: 12px;
-}
-
-QPushButton#dialogCloseButton {
-    min-width: 110px;
-    min-height: 36px;
-    color: #FFFFFF;
-    background: qlineargradient(
-        x1: 0, y1: 0,
-        x2: 1, y2: 0,
-        stop: 0 #B51027,
-        stop: 1 #F2384E
-    );
-    border: none;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-QPushButton#dialogCloseButton:hover {
-    background: qlineargradient(
-        x1: 0, y1: 0,
-        x2: 1, y2: 0,
-        stop: 0 #D61731,
-        stop: 1 #FF6071
-    );
-}
-
-
-/* =========================================================
    NOTIFICATIONS
    ========================================================= */
 
@@ -1860,6 +1774,43 @@ QLabel#notificationDate {
     font-size: 9px;
 }
 
+
+
+/* Notification type badge */
+
+QLabel#notificationTypeBadge {
+    background-color: #181317;
+    border: 1px solid #3F2A30;
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+QLabel#notificationTypeBadge[notificationType="event"] {
+    color: #FF7180;
+    background-color: #2A1117;
+    border-color: #70232E;
+}
+
+QLabel#notificationTypeBadge[notificationType="grade"] {
+    color: #F6D6DB;
+    background-color: #25161A;
+    border-color: #593039;
+}
+
+QLabel#notificationTypeBadge[notificationType="schedule"] {
+    color: #E7C5CB;
+    background-color: #1D171A;
+    border-color: #493039;
+}
+
+QLabel#notificationTypeBadge[notificationType="system"] {
+    color: #BCA1A7;
+    background-color: #151316;
+    border-color: #342A2E;
+}
+
 QLabel#newNotificationBadge {
     color: #FFFFFF;
 
@@ -1878,7 +1829,8 @@ QLabel#newNotificationBadge {
 /* CARD BUTTONS */
 
 QPushButton#notificationReadButton,
-QPushButton#notificationEventButton {
+QPushButton#notificationEventButton,
+QPushButton#notificationActionButton {
     min-width: 105px;
     min-height: 29px;
 
@@ -1896,7 +1848,8 @@ QPushButton#notificationEventButton {
 }
 
 QPushButton#notificationReadButton:hover,
-QPushButton#notificationEventButton:hover {
+QPushButton#notificationEventButton:hover,
+QPushButton#notificationActionButton:hover {
     color: #FF7281;
 
     background-color: #2A1218;
@@ -1939,4 +1892,1598 @@ QLabel#notificationsEmptyText {
     color: #D4BFC3;
 
     font-size: 11px;
+}
+
+/* =========================================================
+   EVENT DETAILS MESSAGE BOX
+   Stable QMessageBox implementation styled as StudentHub
+   ========================================================= */
+
+QMessageBox#eventMessageBox {
+    background-color: #0B0B0E;
+    border: 1px solid #4B2028;
+}
+
+QMessageBox#eventMessageBox QLabel {
+    color: #FFFFFF;
+    background-color: transparent;
+    border: none;
+    padding: 6px 8px;
+    font-family: "Segoe UI";
+}
+
+QMessageBox#eventMessageBox QPushButton#eventMessageCloseButton {
+    min-width: 120px;
+    max-width: 120px;
+    min-height: 40px;
+    max-height: 40px;
+
+    color: #FFFFFF;
+
+    background: qlineargradient(
+        x1: 0,
+        y1: 0,
+        x2: 1,
+        y2: 0,
+        stop: 0 #A90F27,
+        stop: 1 #ED354B
+    );
+
+    border: 1px solid #F24B5E;
+    border-radius: 9px;
+
+    padding: 0;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+QMessageBox#eventMessageBox QPushButton#eventMessageCloseButton:hover {
+    background: qlineargradient(
+        x1: 0,
+        y1: 0,
+        x2: 1,
+        y2: 0,
+        stop: 0 #C81731,
+        stop: 1 #FF586A
+    );
+
+    border-color: #FF7180;
+}
+
+QMessageBox#eventMessageBox QPushButton#eventMessageCloseButton:pressed {
+    background-color: #8D1021;
+    border-color: #B52B3C;
+}
+
+
+/* =========================================================
+   GENERIC MESSAGE BOXES
+   Used only for validation / error dialogs
+   ========================================================= */
+
+QMessageBox {
+    background-color: #0D0D10;
+}
+
+QMessageBox QLabel {
+    color: #F5E8EA;
+    background-color: transparent;
+    font-size: 12px;
+}
+
+QMessageBox QPushButton {
+    min-width: 100px;
+    min-height: 34px;
+
+    color: #FFFFFF;
+    background-color: #251218;
+
+    border: 1px solid #702530;
+    border-radius: 8px;
+
+    padding: 4px 12px;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QMessageBox QPushButton:hover {
+    color: #FFFFFF;
+    background-color: #38131B;
+    border-color: #A82B3D;
+}
+
+
+
+/* =========================================================
+   TEACHER WORKSPACE
+   ========================================================= */
+
+QWidget#teacherOverviewPage,
+QWidget#teacherOverviewContent,
+QScrollArea#teacherOverviewScroll,
+QScrollArea#teacherOverviewScroll > QWidget > QWidget,
+QWidget#teacherCoursesPage,
+QWidget#teacherCoursesContent,
+QScrollArea#teacherCoursesScroll,
+QScrollArea#teacherCoursesScroll > QWidget > QWidget {
+    background-color: #08080A;
+}
+
+QScrollArea#teacherOverviewScroll,
+QScrollArea#teacherCoursesScroll {
+    border: none;
+}
+
+QLabel#teacherOverviewTitle,
+QLabel#teacherCoursesTitle {
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+QLabel#teacherOverviewSubtitle,
+QLabel#teacherCoursesSubtitle {
+    color: #E7BDC4;
+    font-size: 12px;
+}
+
+QPushButton#teacherRefreshButton {
+    min-height: 32px;
+    color: #FFFFFF;
+    background-color: #17171A;
+    border: 1px solid #542A32;
+    border-radius: 8px;
+    padding: 7px 15px;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+QPushButton#teacherRefreshButton:hover {
+    color: #FF7180;
+    background-color: #311218;
+    border-color: #B3293A;
+}
+
+QFrame#teacherStatCard {
+    background-color: #121215;
+    border: 1px solid #38262B;
+    border-radius: 12px;
+}
+
+QFrame#teacherStatCard:hover {
+    background-color: #17171A;
+    border-color: #712532;
+}
+
+QFrame#accentTeacherStatCard {
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 1, y2: 1,
+        stop: 0 #72101F,
+        stop: 1 #B8172E
+    );
+    border: 1px solid #DF3247;
+    border-radius: 12px;
+}
+
+QLabel#teacherStatTitle {
+    color: #FF596B;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+QLabel#teacherStatValue {
+    color: #FFFFFF;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+QLabel#teacherStatDescription {
+    color: #E4BDC3;
+    font-size: 10px;
+}
+
+QFrame#teacherDashboardSection {
+    background-color: #121215;
+    border: 1px solid #38262B;
+    border-radius: 13px;
+}
+
+QLabel#teacherSectionTitle {
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 750;
+}
+
+QPushButton#teacherSectionAction {
+    color: #FF6475;
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QPushButton#teacherSectionAction:hover {
+    color: #FFFFFF;
+    background-color: #251116;
+}
+
+QFrame#teacherSectionSeparator {
+    background-color: #38252A;
+}
+
+QFrame#teacherDashboardItem {
+    background-color: #0E0E11;
+    border: 1px solid #282025;
+    border-radius: 9px;
+}
+
+QFrame#teacherDashboardItem:hover {
+    background-color: #171217;
+    border-color: #5E2630;
+}
+
+QLabel#teacherItemTitle {
+    color: #FFF9FA;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+QLabel#teacherItemDescription {
+    color: #E9C8CD;
+    font-size: 10px;
+}
+
+QLabel#teacherEmptyText {
+    color: #D9BEC3;
+    font-size: 11px;
+    padding: 10px 2px;
+}
+
+/* Teacher courses */
+
+QFrame#teacherCourseCard {
+    background-color: #121215;
+    border: 1px solid #38262B;
+    border-radius: 13px;
+}
+
+QFrame#teacherCourseCard:hover {
+    background-color: #17171A;
+    border-color: #762936;
+}
+
+QLabel#teacherCourseCode {
+    color: #FF6475;
+    background-color: #241217;
+    border: 1px solid #54232C;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+QLabel#teacherCourseActiveBadge {
+    color: #8BE7A9;
+    background-color: #102018;
+    border: 1px solid #28583A;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+QLabel#teacherCourseInactiveBadge {
+    color: #BCA9AD;
+    background-color: #181416;
+    border: 1px solid #403136;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+QLabel#teacherCourseTitle {
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+QLabel#teacherCourseMeta {
+    color: #DFC4C9;
+    font-size: 11px;
+}
+
+QPushButton#teacherCourseSecondaryButton,
+QPushButton#teacherCoursePrimaryButton {
+    min-height: 32px;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QPushButton#teacherCourseSecondaryButton {
+    color: #F5E8EA;
+    background-color: #171317;
+    border: 1px solid #4B2930;
+}
+
+QPushButton#teacherCourseSecondaryButton:hover {
+    color: #FF7180;
+    background-color: #281218;
+    border-color: #8B2938;
+}
+
+QPushButton#teacherCoursePrimaryButton {
+    color: #FFFFFF;
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 1, y2: 0,
+        stop: 0 #A90F27,
+        stop: 1 #ED354B
+    );
+    border: 1px solid #E63B50;
+}
+
+QPushButton#teacherCoursePrimaryButton:hover {
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 1, y2: 0,
+        stop: 0 #C81731,
+        stop: 1 #FF586A
+    );
+    border-color: #FF7180;
+}
+
+QLabel#teacherCoursesEmpty {
+    color: #D9BEC3;
+    font-size: 13px;
+    padding: 60px;
+}
+
+QLabel#teacherCoursesError {
+    color: #FF929D;
+    background-color: #351117;
+    border: 1px solid #79222E;
+    border-radius: 7px;
+    padding: 8px;
+}
+
+
+/* =========================================================
+   TEACHER ASSIGNMENTS
+   ========================================================= */
+
+QWidget#teacherAssignmentsPage,
+QWidget#teacherAssignmentsContent,
+QScrollArea#teacherAssignmentsScroll,
+QScrollArea#teacherAssignmentsScroll > QWidget > QWidget {
+    background-color: #08080A;
+}
+
+QScrollArea#teacherAssignmentsScroll {
+    border: none;
+}
+
+QLabel#teacherAssignmentsTitle {
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+QLabel#teacherAssignmentsSubtitle {
+    color: #E7BDC4;
+    font-size: 12px;
+}
+
+QFrame#teacherAssignmentsListPanel,
+QFrame#teacherAssignmentFormPanel {
+    background-color: #121215;
+    border: 1px solid #38262B;
+    border-radius: 13px;
+}
+
+QFrame#teacherAssignmentFormPanel {
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 1, y2: 1,
+        stop: 0 #141216,
+        stop: 1 #211015
+    );
+    border-color: #51202A;
+}
+
+QLabel#teacherAssignmentsSectionTitle {
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+QLabel#teacherAssignmentsCount {
+    color: #E35868;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+QFrame#teacherAssignmentsFilterBar {
+    background-color: #0E0E11;
+    border: 1px solid #30252A;
+    border-radius: 9px;
+}
+
+QLabel#teacherAssignmentsFieldLabel {
+    color: #F4E3E6;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+QComboBox#teacherAssignmentsCombo,
+QDateEdit#teacherAssignmentDate,
+QDoubleSpinBox#teacherAssignmentScore,
+QLineEdit#teacherAssignmentInput {
+    min-height: 34px;
+    color: #FFFFFF;
+    background-color: #0D0D10;
+    border: 1px solid #4A272F;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px;
+}
+
+QComboBox#teacherAssignmentsCombo:hover,
+QDateEdit#teacherAssignmentDate:hover,
+QDoubleSpinBox#teacherAssignmentScore:hover,
+QLineEdit#teacherAssignmentInput:hover {
+    border-color: #81303C;
+}
+
+QComboBox#teacherAssignmentsCombo:focus,
+QDateEdit#teacherAssignmentDate:focus,
+QDoubleSpinBox#teacherAssignmentScore:focus,
+QLineEdit#teacherAssignmentInput:focus {
+    background-color: #101014;
+    border-color: #FF3A51;
+}
+
+QComboBox#teacherAssignmentsCombo::drop-down,
+QDateEdit#teacherAssignmentDate::drop-down,
+QDoubleSpinBox#teacherAssignmentScore::up-button,
+QDoubleSpinBox#teacherAssignmentScore::down-button {
+    border: none;
+}
+
+QComboBox#teacherAssignmentsCombo QAbstractItemView {
+    color: #FFFFFF;
+    background-color: #151216;
+    border: 1px solid #50232C;
+    selection-background-color: #71101F;
+    selection-color: #FFFFFF;
+    outline: none;
+}
+
+QPlainTextEdit#teacherAssignmentDescription {
+    color: #FFFFFF;
+    background-color: #0D0D10;
+    border: 1px solid #4A272F;
+    border-radius: 8px;
+    padding: 9px;
+    font-size: 11px;
+}
+
+QPlainTextEdit#teacherAssignmentDescription:hover {
+    border-color: #81303C;
+}
+
+QPlainTextEdit#teacherAssignmentDescription:focus {
+    border-color: #FF3A51;
+}
+
+QLabel#teacherAssignmentFormMode {
+    color: #FF596B;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+QLabel#teacherAssignmentFormTitle {
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 750;
+}
+
+QLabel#teacherAssignmentFormDescription {
+    color: #DDB9BF;
+    font-size: 10px;
+}
+
+QFrame#teacherAssignmentSeparator {
+    background-color: #47232B;
+    border: none;
+}
+
+QFrame#teacherAssignmentCard {
+    background-color: #0E0E11;
+    border: 1px solid #30252A;
+    border-radius: 11px;
+}
+
+QFrame#teacherAssignmentCard:hover {
+    background-color: #151216;
+    border-color: #682630;
+}
+
+QLabel#teacherAssignmentTypeBadge {
+    color: #FFD5DA;
+    background-color: #241217;
+    border: 1px solid #54232C;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+QLabel#teacherAssignmentDueBadge {
+    color: #8BE7A9;
+    background-color: #102018;
+    border: 1px solid #28583A;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+QLabel#teacherAssignmentOverdueBadge {
+    color: #FF8A95;
+    background-color: #321017;
+    border: 1px solid #7B2431;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+QLabel#teacherAssignmentCardTitle {
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+QLabel#teacherAssignmentCardCourse {
+    color: #FF6A79;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+QLabel#teacherAssignmentCardMeta {
+    color: #DFC4C9;
+    font-size: 10px;
+}
+
+QLabel#teacherAssignmentCardDescription {
+    color: #CDB6BA;
+    font-size: 10px;
+}
+
+QPushButton#teacherAssignmentPrimaryButton,
+QPushButton#teacherAssignmentSecondaryButton,
+QPushButton#teacherAssignmentDeleteButton {
+    min-height: 34px;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QPushButton#teacherAssignmentPrimaryButton {
+    color: #FFFFFF;
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 1, y2: 0,
+        stop: 0 #A90F27,
+        stop: 1 #ED354B
+    );
+    border: 1px solid #E63B50;
+}
+
+QPushButton#teacherAssignmentPrimaryButton:hover {
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 1, y2: 0,
+        stop: 0 #C81731,
+        stop: 1 #FF586A
+    );
+    border-color: #FF7180;
+}
+
+QPushButton#teacherAssignmentSecondaryButton {
+    color: #F5E8EA;
+    background-color: #171317;
+    border: 1px solid #4B2930;
+}
+
+QPushButton#teacherAssignmentSecondaryButton:hover {
+    color: #FF7180;
+    background-color: #281218;
+    border-color: #8B2938;
+}
+
+QPushButton#teacherAssignmentDeleteButton {
+    color: #FF8994;
+    background-color: #221115;
+    border: 1px solid #65232E;
+}
+
+QPushButton#teacherAssignmentDeleteButton:hover {
+    color: #FFFFFF;
+    background-color: #5A1220;
+    border-color: #AD2D40;
+}
+
+QLabel#teacherAssignmentFormError {
+    color: #FF929D;
+    background-color: #351117;
+    border: 1px solid #79222E;
+    border-radius: 7px;
+    padding: 8px;
+    font-size: 10px;
+}
+
+QLabel#teacherAssignmentsStatus {
+    background-color: transparent;
+    border: none;
+    padding: 3px 2px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+QLabel#teacherAssignmentsStatus[status="success"] {
+    color: #74D99A;
+}
+
+QLabel#teacherAssignmentsStatus[status="error"] {
+    color: #FF7180;
+}
+
+QFrame#teacherAssignmentsEmptyCard {
+    background-color: #0E0E11;
+    border: 1px solid #30252A;
+    border-radius: 11px;
+}
+
+QLabel#teacherAssignmentsEmptyTitle {
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+QLabel#teacherAssignmentsEmptyText {
+    color: #D4BFC3;
+    font-size: 10px;
+}
+
+/* =========================================================
+   RESPONSIVE ASSIGNMENT FORM
+   ========================================================= */
+
+QScrollArea#teacherAssignmentFormScroll,
+QScrollArea#teacherAssignmentFormScroll > QWidget > QWidget {
+    background-color: transparent;
+    border: none;
+}
+
+
+/* =========================================================
+   TEACHER GRADEBOOK
+   ========================================================= */
+
+QWidget#teacherGradebookPage {
+    background-color: #08080A;
+}
+
+QLabel#teacherGradebookTitle {
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+QLabel#teacherGradebookSubtitle {
+    color: #E7BDC4;
+    font-size: 12px;
+}
+
+QFrame#teacherGradebookFilters,
+QFrame#teacherGradebookTablePanel {
+    background-color: #121215;
+    border: 1px solid #38262B;
+    border-radius: 12px;
+}
+
+QLabel#teacherGradebookFieldLabel {
+    color: #F4E3E6;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+QComboBox#teacherGradebookCombo,
+QDoubleSpinBox#teacherGradebookScore {
+    min-height: 34px;
+    color: #FFFFFF;
+    background-color: #0D0D10;
+    border: 1px solid #4A272F;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px;
+}
+
+QComboBox#teacherGradebookCombo:hover,
+QDoubleSpinBox#teacherGradebookScore:hover {
+    border-color: #81303C;
+}
+
+QComboBox#teacherGradebookCombo:focus,
+QDoubleSpinBox#teacherGradebookScore:focus {
+    background-color: #101014;
+    border-color: #FF3A51;
+}
+
+QComboBox#teacherGradebookCombo::drop-down,
+QDoubleSpinBox#teacherGradebookScore::up-button,
+QDoubleSpinBox#teacherGradebookScore::down-button {
+    border: none;
+}
+
+QComboBox#teacherGradebookCombo QAbstractItemView {
+    color: #FFFFFF;
+    background-color: #151216;
+    border: 1px solid #50232C;
+    selection-background-color: #71101F;
+    selection-color: #FFFFFF;
+    outline: none;
+}
+
+QLabel#teacherGradebookSectionTitle {
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+QLabel#teacherGradebookCount {
+    color: #E35868;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+QTableWidget#teacherGradebookTable {
+    color: #FFFFFF;
+    background-color: #0C0C0F;
+    alternate-background-color: #111115;
+    border: 1px solid #302429;
+    border-radius: 9px;
+    gridline-color: transparent;
+    selection-background-color: #241419;
+    selection-color: #FFFFFF;
+    outline: none;
+}
+
+QTableWidget#teacherGradebookTable::item {
+    border-bottom: 1px solid #241C20;
+    padding: 7px;
+}
+
+QTableWidget#teacherGradebookTable::item:hover {
+    background-color: #1D1115;
+}
+
+QTableWidget#teacherGradebookTable::item:selected {
+    color: #FFFFFF;
+    background-color: #241419;
+    border-top: 1px solid #632631;
+    border-bottom: 1px solid #632631;
+}
+
+QScrollArea#teacherGradebookEditorScroll,
+QScrollArea#teacherGradebookEditorScroll > QWidget > QWidget {
+    background-color: transparent;
+    border: none;
+}
+
+QFrame#teacherGradebookEditorPanel {
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 1, y2: 1,
+        stop: 0 #151216,
+        stop: 1 #211015
+    );
+    border: 1px solid #51202A;
+    border-radius: 13px;
+}
+
+QLabel#teacherGradebookEditorMode {
+    color: #FF596B;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+QLabel#teacherGradebookEditorTitle {
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 750;
+}
+
+QLabel#teacherGradebookEditorDescription {
+    color: #DDB9BF;
+    font-size: 10px;
+}
+
+QFrame#teacherGradebookSeparator {
+    background-color: #47232B;
+    border: none;
+}
+
+QLabel#teacherGradebookInfoBox {
+    color: #F4E6E9;
+    background-color: #100E11;
+    border: 1px solid #3D282E;
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-size: 11px;
+}
+
+QLabel#teacherGradebookHint {
+    color: #BFA1A7;
+    font-size: 9px;
+}
+
+QPlainTextEdit#teacherGradebookComment {
+    color: #FFFFFF;
+    background-color: #0D0D10;
+    border: 1px solid #4A272F;
+    border-radius: 8px;
+    padding: 9px;
+    font-size: 11px;
+}
+
+QPlainTextEdit#teacherGradebookComment:hover {
+    border-color: #81303C;
+}
+
+QPlainTextEdit#teacherGradebookComment:focus {
+    border-color: #FF3A51;
+}
+
+QPushButton#teacherGradebookPrimaryButton {
+    min-height: 38px;
+    color: #FFFFFF;
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 1, y2: 0,
+        stop: 0 #A90F27,
+        stop: 1 #ED354B
+    );
+    border: 1px solid #E63B50;
+    border-radius: 8px;
+    padding: 5px 14px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QPushButton#teacherGradebookPrimaryButton:hover {
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 1, y2: 0,
+        stop: 0 #C81731,
+        stop: 1 #FF586A
+    );
+    border-color: #FF7180;
+}
+
+QPushButton#teacherGradebookPrimaryButton:disabled {
+    color: #8F7479;
+    background-color: #28151A;
+    border-color: #3D252A;
+}
+
+QLabel#teacherGradebookFormError {
+    color: #FF929D;
+    background-color: #351117;
+    border: 1px solid #79222E;
+    border-radius: 7px;
+    padding: 8px;
+    font-size: 10px;
+}
+
+QLabel#teacherGradebookStatus {
+    background-color: transparent;
+    border: none;
+    padding: 3px 2px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+QLabel#teacherGradebookStatus[status="success"] {
+    color: #74D99A;
+}
+
+QLabel#teacherGradebookStatus[status="error"] {
+    color: #FF7180;
+}
+
+QLabel#teacherGradebookEmptyText {
+    color: #D4BFC3;
+    background-color: #0E0E11;
+    border: 1px solid #30252A;
+    border-radius: 10px;
+    padding: 45px 18px;
+    font-size: 11px;
+}
+/* =========================================================
+   ACADEMIC MANAGER
+   ========================================================= */
+
+QWidget#managerOverviewPage,
+QWidget#managerStudentsPage,
+QWidget#managerCoursesPage,
+QWidget#managerSchedulePage,
+QWidget#managerEventsPage,
+QWidget#managerTabPage {
+    background-color: #09090B;
+}
+
+QLabel#managerPageTitle {
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+QLabel#managerPageSubtitle {
+    color: #D5B9BE;
+    font-size: 11px;
+}
+
+QPushButton#managerSecondaryButton {
+    min-height: 38px;
+    color: #FFFFFF;
+    background-color: #141417;
+    border: 1px solid #553039;
+    border-radius: 9px;
+    padding: 0 14px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+QPushButton#managerSecondaryButton:hover {
+    background-color: #1D171B;
+    border-color: #9E3445;
+}
+
+QPushButton#managerPrimaryButton {
+    min-height: 40px;
+    color: #FFFFFF;
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 0,
+        stop: 0 #AE1029,
+        stop: 1 #EF354D
+    );
+    border: 1px solid #EF4D61;
+    border-radius: 9px;
+    padding: 0 16px;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+QPushButton#managerPrimaryButton:hover {
+    border-color: #FF7A89;
+}
+
+QPushButton#managerDangerButton {
+    min-height: 38px;
+    color: #FF8390;
+    background-color: #1D1115;
+    border: 1px solid #6C2633;
+    border-radius: 9px;
+    padding: 0 14px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QPushButton#managerDangerButton:hover {
+    color: #FFFFFF;
+    background-color: #6E1626;
+    border-color: #CB3349;
+}
+
+QPushButton#managerGhostButton {
+    min-height: 32px;
+    color: #FF5C70;
+    background-color: transparent;
+    border: none;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QPushButton#managerGhostButton:hover {
+    color: #FF8793;
+    text-decoration: underline;
+}
+
+QFrame#managerStatCard,
+QFrame#managerPanel,
+QFrame#managerFilterBar {
+    background-color: #121215;
+    border: 1px solid #3C292E;
+    border-radius: 11px;
+}
+
+QFrame#managerAccentStatCard {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 0,
+        stop: 0 #941126,
+        stop: 1 #C71631
+    );
+    border: 1px solid #F03B51;
+    border-radius: 11px;
+}
+
+QLabel#managerStatTitle {
+    color: #FF596D;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+QLabel#managerStatValue {
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+QLabel#managerStatDescription {
+    color: #D5B8BE;
+    font-size: 9px;
+}
+
+QLabel#managerSectionTitle {
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+QLabel#managerCount {
+    color: #FF5B6D;
+    font-size: 10px;
+}
+
+QFrame#managerActionRow,
+QFrame#managerEventRow {
+    background-color: #0E0E11;
+    border: 1px solid #332429;
+    border-radius: 9px;
+}
+
+QFrame#managerImportantEventRow {
+    background-color: #211015;
+    border: 1px solid #742536;
+    border-radius: 9px;
+}
+
+QLabel#managerActionTitle {
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+QLabel#managerActionText,
+QLabel#managerEmptyText {
+    color: #C8ADB2;
+    font-size: 9px;
+}
+
+QLabel#managerError,
+QLabel#managerFormError {
+    color: #FF7585;
+    background-color: transparent;
+    border: none;
+    font-size: 10px;
+}
+
+QLabel#managerFieldLabel {
+    color: #F6E7EA;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QLineEdit#managerLineEdit,
+QComboBox#managerCombo,
+QDoubleSpinBox#managerSpin,
+QSpinBox#managerSpin,
+QTimeEdit#managerTimeEdit,
+QDateTimeEdit#managerDateTime,
+QPlainTextEdit#managerTextEdit {
+    color: #FFFFFF;
+    background-color: #0D0D10;
+    border: 1px solid #54303A;
+    border-radius: 9px;
+    padding: 8px 11px;
+    selection-background-color: #A9162B;
+}
+
+QLineEdit#managerLineEdit,
+QComboBox#managerCombo,
+QDoubleSpinBox#managerSpin,
+QSpinBox#managerSpin,
+QTimeEdit#managerTimeEdit,
+QDateTimeEdit#managerDateTime {
+    min-height: 38px;
+}
+
+QLineEdit#managerLineEdit:focus,
+QComboBox#managerCombo:focus,
+QDoubleSpinBox#managerSpin:focus,
+QSpinBox#managerSpin:focus,
+QTimeEdit#managerTimeEdit:focus,
+QDateTimeEdit#managerDateTime:focus,
+QPlainTextEdit#managerTextEdit:focus {
+    border: 1px solid #E73750;
+}
+
+QComboBox#managerCombo::drop-down,
+QDoubleSpinBox#managerSpin::up-button,
+QDoubleSpinBox#managerSpin::down-button,
+QSpinBox#managerSpin::up-button,
+QSpinBox#managerSpin::down-button,
+QTimeEdit#managerTimeEdit::up-button,
+QTimeEdit#managerTimeEdit::down-button,
+QDateTimeEdit#managerDateTime::up-button,
+QDateTimeEdit#managerDateTime::down-button {
+    border: none;
+    background-color: transparent;
+}
+
+QComboBox#managerCombo QAbstractItemView {
+    color: #FFFFFF;
+    background-color: #111114;
+    border: 1px solid #5B303A;
+    selection-background-color: #761829;
+    selection-color: #FFFFFF;
+}
+
+QCheckBox#managerCheck {
+    color: #E9D7DB;
+    spacing: 8px;
+    font-size: 10px;
+}
+
+QCheckBox#managerCheck::indicator {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #6A3742;
+    border-radius: 4px;
+    background-color: #0D0D10;
+}
+
+QCheckBox#managerCheck::indicator:checked {
+    background-color: #D51E38;
+    border-color: #F04A60;
+}
+
+QFrame#managerEditorPanel {
+    background-color: #160F13;
+    border: 1px solid #622735;
+    border-radius: 12px;
+}
+
+QLabel#managerEditorMode {
+    color: #FF5369;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+QLabel#managerEditorTitle {
+    color: #FFFFFF;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+QLabel#managerEditorText {
+    color: #D6B9BF;
+    font-size: 9px;
+}
+
+QFrame#managerSeparator {
+    background-color: #5B2632;
+    border: none;
+}
+
+QScrollArea#managerEditorScroll,
+QScrollArea#managerEditorScroll > QWidget > QWidget {
+    background-color: transparent;
+    border: none;
+}
+
+QTableWidget#managerTable {
+    color: #F8ECEE;
+    background-color: #0B0B0E;
+    alternate-background-color: #101014;
+    border: 1px solid #35262A;
+    border-radius: 9px;
+    gridline-color: #302126;
+    selection-background-color: #2B1218;
+    selection-color: #FFFFFF;
+}
+
+QTableWidget#managerTable::item {
+    padding: 8px 10px;
+    border-bottom: 1px solid #2C2024;
+}
+
+QTableWidget#managerTable::item:hover {
+    background-color: #171216;
+}
+
+QTableWidget#managerTable::item:selected {
+    background-color: #2B1218;
+    border-bottom: 1px solid #813044;
+}
+
+QTableWidget#managerTable QHeaderView::section {
+    color: #FF6073;
+    background-color: #181116;
+    border: none;
+    border-bottom: 1px solid #6F2636;
+    padding: 10px 8px;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+QTabWidget#managerTabs::pane {
+    border: none;
+    background-color: transparent;
+}
+
+QTabWidget#managerTabs QTabBar::tab {
+    color: #D8C1C5;
+    background-color: #111114;
+    border: 1px solid #3D292E;
+    border-bottom: none;
+    padding: 10px 18px;
+    margin-right: 5px;
+    min-width: 120px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QTabWidget#managerTabs QTabBar::tab:selected {
+    color: #FFFFFF;
+    background-color: #5B1321;
+    border-color: #A52C40;
+}
+
+QTabWidget#managerTabs QTabBar::tab:hover:!selected {
+    background-color: #191419;
+}
+
+/* =========================================================
+   MANAGER — ACADEMIC PROFILE / STRUCTURE
+   ========================================================= */
+
+QWidget#managerAcademicStructurePage {
+    background-color: #09090B;
+}
+
+QFrame#managerReadonlyCard {
+    background-color: #0E0E11;
+    border: 1px solid #35252A;
+    border-radius: 8px;
+}
+
+QLabel#managerReadonlyCaption {
+    color: #FF596D;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+QLabel#managerReadonlyValue {
+    color: #F8ECEE;
+    font-size: 10px;
+}
+
+QLabel#managerAcademicNote {
+    color: #D2B7BC;
+    background-color: #211116;
+    border: 1px solid #6B2836;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 9px;
+}
+
+QLabel#managerStatusMessage {
+    background-color: transparent;
+    border: none;
+    padding: 4px 2px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+QLabel#managerStatusMessage[status="success"] {
+    color: #74D99A;
+}
+
+QLabel#managerStatusMessage[status="error"] {
+    color: #FF7180;
+}
+
+/* =========================================================
+   ADMIN
+   ========================================================= */
+
+QWidget#adminOverviewPage,
+QWidget#adminUsersPage,
+QWidget#adminAuditPage {
+    background-color: #09090B;
+}
+
+QLabel#adminPageTitle {
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+QLabel#adminPageSubtitle {
+    color: #D5B9BE;
+    font-size: 11px;
+}
+
+QFrame#adminPanel,
+QFrame#adminFilterBar,
+QFrame#adminStatCard {
+    background-color: #121215;
+    border: 1px solid #3C292E;
+    border-radius: 11px;
+}
+
+QFrame#adminAccentStatCard {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 0,
+        stop: 0 #8F1025,
+        stop: 1 #BF1731
+    );
+    border: 1px solid #F03B51;
+    border-radius: 11px;
+}
+
+QLabel#adminStatTitle {
+    color: #FF596D;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+QLabel#adminStatValue {
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+QLabel#adminStatDescription,
+QLabel#adminActionText,
+QLabel#adminEmptyText {
+    color: #CDB4B9;
+    font-size: 9px;
+}
+
+QLabel#adminSectionTitle {
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+QFrame#adminActionRow,
+QFrame#adminAuditRow {
+    background-color: #0E0E11;
+    border: 1px solid #332429;
+    border-radius: 9px;
+}
+
+QLabel#adminActionTitle {
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+QPushButton#adminGhostButton {
+    min-height: 32px;
+    color: #FF5C70;
+    background-color: transparent;
+    border: none;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QPushButton#adminGhostButton:hover {
+    color: #FF8793;
+}
+
+QLabel#adminFieldLabel {
+    color: #F6E7EA;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QLabel#adminCount {
+    color: #FF5B6D;
+    font-size: 10px;
+}
+
+QLabel#adminError {
+    color: #FF7585;
+    background-color: transparent;
+    border: none;
+    font-size: 10px;
+}
+
+QLineEdit#adminLineEdit,
+QComboBox#adminCombo {
+    color: #FFFFFF;
+    background-color: #0D0D10;
+    border: 1px solid #54303A;
+    border-radius: 9px;
+    padding: 8px 11px;
+    min-height: 38px;
+    selection-background-color: #A9162B;
+}
+
+QLineEdit#adminLineEdit:focus,
+QComboBox#adminCombo:focus {
+    border: 1px solid #E73750;
+}
+
+QComboBox#adminCombo QAbstractItemView {
+    color: #FFFFFF;
+    background-color: #111114;
+    border: 1px solid #5B303A;
+    selection-background-color: #761829;
+    selection-color: #FFFFFF;
+}
+
+QFrame#adminEditorPanel {
+    background-color: #160F13;
+    border: 1px solid #622735;
+    border-radius: 12px;
+}
+
+QFrame#adminTransparentFrame {
+    background-color: transparent;
+    border: none;
+}
+
+QLabel#adminEditorMode {
+    color: #FF5369;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+QLabel#adminEditorTitle {
+    color: #FFFFFF;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+QLabel#adminEditorText,
+QLabel#adminSelectedMeta {
+    color: #D6B9BF;
+    font-size: 9px;
+}
+
+QFrame#adminSeparator {
+    background-color: #5B2632;
+    border: none;
+}
+
+QPushButton#adminPrimaryButton {
+    min-height: 40px;
+    color: #FFFFFF;
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 0,
+        stop: 0 #AE1029,
+        stop: 1 #EF354D
+    );
+    border: 1px solid #EF4D61;
+    border-radius: 9px;
+    padding: 0 16px;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+QPushButton#adminSecondaryButton {
+    min-height: 38px;
+    color: #FFFFFF;
+    background-color: #141417;
+    border: 1px solid #553039;
+    border-radius: 9px;
+    padding: 0 14px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+QPushButton#adminDangerButton {
+    min-height: 38px;
+    color: #FF8390;
+    background-color: #1D1115;
+    border: 1px solid #6C2633;
+    border-radius: 9px;
+    padding: 0 14px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QPushButton#adminPrimaryButton:hover,
+QPushButton#adminSecondaryButton:hover,
+QPushButton#adminDangerButton:hover {
+    border-color: #E9495F;
+}
+
+QPushButton#adminPrimaryButton:disabled,
+QPushButton#adminSecondaryButton:disabled,
+QPushButton#adminDangerButton:disabled {
+    color: #755A5F;
+    background-color: #111114;
+    border-color: #34272B;
+}
+
+QLabel#adminStatusMessage {
+    background-color: transparent;
+    border: none;
+    padding: 4px 2px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+QLabel#adminStatusMessage[status="success"] {
+    color: #74D99A;
+}
+
+QLabel#adminStatusMessage[status="error"] {
+    color: #FF7180;
+}
+
+QScrollArea#adminEditorScroll,
+QScrollArea#adminEditorScroll > QWidget > QWidget {
+    background-color: transparent;
+    border: none;
+}
+
+QTableWidget#adminTable {
+    color: #F8ECEE;
+    background-color: #0B0B0E;
+    border: 1px solid #35262A;
+    border-radius: 9px;
+    gridline-color: #302126;
+    selection-background-color: #2B1218;
+    selection-color: #FFFFFF;
+}
+
+QTableWidget#adminTable::item {
+    padding: 8px 10px;
+    border-bottom: 1px solid #2C2024;
+}
+
+QTableWidget#adminTable::item:selected {
+    background-color: #2B1218;
+    border-bottom: 1px solid #813044;
+}
+
+QTableWidget#adminTable QHeaderView::section {
+    color: #FF6073;
+    background-color: #181116;
+    border: none;
+    border-bottom: 1px solid #6F2636;
+    padding: 10px 8px;
+    font-size: 9px;
+    font-weight: 800;
 }

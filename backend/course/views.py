@@ -8,6 +8,7 @@ from academic.permissions import (
     IsAcademicManagerOrAdminOrReadOnly,
 )
 from config.pagination import CustomPagination
+from user.models import StudentProfile, User
 
 from .models import Course, CourseOffering
 from .serializers import (
@@ -107,11 +108,16 @@ class CourseViewSet(viewsets.ModelViewSet):
 
 
 class CourseOfferingViewSet(viewsets.ModelViewSet):
-    queryset = CourseOffering.objects.select_related(
-        "course",
-        "teacher",
-        "teacher__user",
-        "group",
+    queryset = (
+        CourseOffering.objects
+        .select_related(
+            "course",
+            "course__department",
+            "teacher",
+            "teacher__user",
+            "group",
+            "group__department",
+        )
     )
 
     serializer_class = CourseOfferingSerializer
@@ -150,6 +156,85 @@ class CourseOfferingViewSet(viewsets.ModelViewSet):
         "semester",
     ]
 
+    ordering = [
+        "academic_year",
+        "semester",
+        "id",
+    ]
+
+    # =====================================================
+    # ROLE-BASED DATA ACCESS
+    # =====================================================
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        user = self.request.user
+
+        if not user.is_authenticated:
+            return queryset.none()
+
+        # -------------------------------------------------
+        # ADMIN / ACADEMIC MANAGER
+        # Can see all course offerings.
+        # -------------------------------------------------
+
+        if (
+            user.is_superuser
+            or user.role
+            in (
+                User.Role.ADMIN,
+                User.Role.ACADEMIC_MANAGER,
+            )
+        ):
+            return queryset
+
+        # -------------------------------------------------
+        # TEACHER
+        # Can see only offerings assigned to this teacher.
+        #
+        # We filter through teacher.user instead of using
+        # user.teacher_profile directly. This makes the
+        # relation explicit and avoids mixing User IDs with
+        # TeacherProfile IDs.
+        # -------------------------------------------------
+
+        if user.role == User.Role.TEACHER:
+            return queryset.filter(
+                teacher__user=user,
+            )
+
+        # -------------------------------------------------
+        # STUDENT
+        # Can see only offerings for their current group.
+        # -------------------------------------------------
+
+        if user.role == User.Role.STUDENT:
+            group_id = (
+                StudentProfile.objects
+                .filter(
+                    user=user,
+                )
+                .values_list(
+                    "group_id",
+                    flat=True,
+                )
+                .first()
+            )
+
+            if group_id is None:
+                return queryset.none()
+
+            return queryset.filter(
+                group_id=group_id,
+            )
+
+        return queryset.none()
+
+    # =====================================================
+    # CREATE
+    # =====================================================
+
     def perform_create(self, serializer):
         offering = serializer.save()
 
@@ -167,6 +252,10 @@ class CourseOfferingViewSet(viewsets.ModelViewSet):
             self.request.user.email,
         )
 
+    # =====================================================
+    # UPDATE
+    # =====================================================
+
     def perform_update(self, serializer):
         offering = serializer.save()
 
@@ -183,6 +272,10 @@ class CourseOfferingViewSet(viewsets.ModelViewSet):
             offering.academic_year,
             self.request.user.email,
         )
+
+    # =====================================================
+    # DELETE
+    # =====================================================
 
     def perform_destroy(self, instance):
         offering_id = instance.id

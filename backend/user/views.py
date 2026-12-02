@@ -26,9 +26,12 @@ from .permissions import (
     IsAdminRole,
 )
 from .serializers import (
+    AdminUserCreateSerializer,
     ChangeRoleSerializer,
     CustomTokenObtainPairSerializer,
     RegisterSerializer,
+    StudentAcademicManagerSerializer,
+    StudentAcademicUpdateSerializer,
     StudentPublicSerializer,
     UserDetailSerializer,
     UserListSerializer,
@@ -42,6 +45,31 @@ class RegisterAPIView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
+
+    def destroy(self, request, *args, **kwargs):
+        user = self.get_object()
+
+        if user.is_superuser:
+            return Response(
+                {
+                    "detail": "Superuser cannot be deleted."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if user.id == request.user.id:
+            return Response(
+                {
+                    "detail": "You cannot delete your own account."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return super().destroy(
+            request,
+            *args,
+            **kwargs,
+        )
 
     def perform_create(self, serializer):
         user = serializer.save()
@@ -75,7 +103,6 @@ class MeAPIView(generics.RetrieveUpdateAPIView):
 
 
 class StudentViewSet(viewsets.ReadOnlyModelViewSet):
-    serializer_class = StudentPublicSerializer
     permission_classes = [IsAuthenticated]
     pagination_class = CustomPagination
 
@@ -90,6 +117,7 @@ class StudentViewSet(viewsets.ReadOnlyModelViewSet):
     ]
 
     search_fields = [
+        "email",
         "first_name",
         "last_name",
         "student_profile__student_number",
@@ -98,12 +126,30 @@ class StudentViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = [
         "first_name",
         "last_name",
+        "student_profile__student_number",
     ]
 
     ordering = [
         "last_name",
         "first_name",
     ]
+
+    def get_serializer_class(self):
+        user = self.request.user
+
+        if (
+            user.is_authenticated
+            and (
+                user.is_superuser
+                or user.role in [
+                    User.Role.ACADEMIC_MANAGER,
+                    User.Role.ADMIN,
+                ]
+            )
+        ):
+            return StudentAcademicManagerSerializer
+
+        return StudentPublicSerializer
 
     def get_queryset(self):
         return (
@@ -116,7 +162,101 @@ class StudentViewSet(viewsets.ReadOnlyModelViewSet):
             .select_related(
                 "student_profile",
                 "student_profile__group",
+                "student_profile__group__department",
             )
+        )
+
+    @action(
+        detail=True,
+        methods=["patch"],
+        permission_classes=[IsAuthenticated],
+        url_path="academic",
+    )
+    def academic(self, request, pk=None):
+        actor = request.user
+
+        if not (
+            actor.is_superuser
+            or actor.role in [
+                User.Role.ACADEMIC_MANAGER,
+                User.Role.ADMIN,
+            ]
+        ):
+            return Response(
+                {
+                    "detail":
+                        "Only an academic manager or administrator "
+                        "can update student academic data."
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        student = self.get_object()
+
+        try:
+            profile = student.student_profile
+        except Exception:
+            logger.exception(
+                "Student profile missing: user_id=%s",
+                student.id,
+            )
+
+            return Response(
+                {
+                    "detail":
+                        "Student profile does not exist."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer = StudentAcademicUpdateSerializer(
+            profile,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(
+            raise_exception=True
+        )
+        serializer.save()
+
+        AuditLog.objects.create(
+            user=actor,
+            action=AuditLog.Action.PROFILE_UPDATED,
+            description=(
+                "Academic data updated for student "
+                f"{student.email}: "
+                f"student_number={profile.student_number}, "
+                f"group_id={profile.group_id}."
+            ),
+        )
+
+        logger.info(
+            "Student academic data updated: "
+            "student_user_id=%s, profile_id=%s, "
+            "student_number=%s, group_id=%s, actor=%s",
+            student.id,
+            profile.id,
+            profile.student_number,
+            profile.group_id,
+            actor.email,
+        )
+
+        student = (
+            self.get_queryset()
+            .get(pk=student.pk)
+        )
+
+        response_serializer = (
+            StudentAcademicManagerSerializer(
+                student,
+                context={
+                    "request": request,
+                },
+            )
+        )
+
+        return Response(
+            response_serializer.data
         )
 
 
@@ -153,11 +293,16 @@ class UserViewSet(viewsets.ModelViewSet):
         if self.action == "list":
             return UserListSerializer
 
+        if self.action == "create":
+            return AdminUserCreateSerializer
+
         return UserDetailSerializer
 
     def get_permissions(self):
+        if self.action == "list":
+            return [IsAuthenticated()]
+
         if self.action in [
-            "list",
             "create",
             "destroy",
         ]:
@@ -180,13 +325,33 @@ class UserViewSet(viewsets.ModelViewSet):
         if not user.is_authenticated:
             return User.objects.none()
 
+        queryset = (
+            User.objects
+            .select_related(
+                "student_profile",
+                "student_profile__group",
+                "teacher_profile",
+                "teacher_profile__department",
+            )
+        )
+
         if (
             user.is_superuser
             or user.role == User.Role.ADMIN
         ):
-            return User.objects.all()
+            return queryset
 
-        return User.objects.filter(
+        if user.role == User.Role.ACADEMIC_MANAGER:
+            return queryset.filter(
+                role__in=[
+                    User.Role.STUDENT,
+                    User.Role.TEACHER,
+                ],
+                is_active=True,
+                is_blocked=False,
+            )
+
+        return queryset.filter(
             id=user.id
         )
 
@@ -234,6 +399,15 @@ class UserViewSet(viewsets.ModelViewSet):
     )
     def block(self, request, pk=None):
         user = self.get_object()
+
+        if user.id == request.user.id:
+            return Response(
+                {
+                    "detail":
+                        "You cannot block your own account."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         if user.is_superuser:
             logger.warning(
@@ -328,6 +502,113 @@ class UserViewSet(viewsets.ModelViewSet):
             }
         )
 
+
+    @action(
+        detail=False,
+        methods=["get"],
+        permission_classes=[IsAdminRole],
+        url_path="audit-log",
+    )
+    def audit_log(self, request):
+        queryset = (
+            AuditLog.objects
+            .select_related("user")
+            .order_by("-created_at")
+        )
+
+        action_value = (
+            request.query_params
+            .get("action")
+        )
+
+        search = (
+            request.query_params
+            .get("search")
+        )
+
+        if action_value:
+            queryset = queryset.filter(
+                action=action_value
+            )
+
+        if search:
+            from django.db.models import Q
+
+            queryset = queryset.filter(
+                Q(description__icontains=search)
+                | Q(user__email__icontains=search)
+                | Q(user__first_name__icontains=search)
+                | Q(user__last_name__icontains=search)
+            )
+
+        try:
+            page_size = int(
+                request.query_params.get(
+                    "page_size",
+                    200,
+                )
+            )
+        except (TypeError, ValueError):
+            page_size = 200
+
+        page_size = max(
+            1,
+            min(
+                page_size,
+                500,
+            ),
+        )
+
+        total = queryset.count()
+
+        logs = queryset[:page_size]
+
+        results = []
+
+        for log in logs:
+            user = log.user
+
+            actor_name = None
+            actor_email = None
+
+            if user is not None:
+                actor_name = (
+                    f"{user.first_name} {user.last_name}"
+                    .strip()
+                    or user.email
+                )
+                actor_email = user.email
+
+            try:
+                action_display = (
+                    log.get_action_display()
+                )
+            except AttributeError:
+                action_display = log.action
+
+            results.append(
+                {
+                    "id": log.id,
+                    "action": log.action,
+                    "action_display": action_display,
+                    "description": log.description,
+                    "created_at": log.created_at,
+                    "user_id": (
+                        user.id
+                        if user is not None
+                        else None
+                    ),
+                    "user_name": actor_name,
+                    "user_email": actor_email,
+                }
+            )
+
+        return Response(
+            {
+                "count": total,
+                "results": results,
+            }
+        )
     @action(
         detail=True,
         methods=["patch"],
@@ -336,6 +617,15 @@ class UserViewSet(viewsets.ModelViewSet):
     )
     def change_role(self, request, pk=None):
         user = self.get_object()
+
+        if user.id == request.user.id:
+            return Response(
+                {
+                    "detail":
+                        "You cannot change your own role."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         if user.is_superuser:
             logger.warning(

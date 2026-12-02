@@ -10,7 +10,7 @@ from rest_framework_simplejwt.serializers import (
     TokenObtainPairSerializer,
 )
 
-from academic.models import StudentGroup
+from academic.models import Department, StudentGroup
 from audit.models import AuditLog
 
 from .models import (
@@ -51,6 +51,7 @@ class StudentProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = StudentProfile
         fields = [
+            "id",
             "student_number",
             "group",
             "group_name",
@@ -61,6 +62,7 @@ class StudentProfileSerializer(serializers.ModelSerializer):
         ]
 
         read_only_fields = [
+            "id",
             "student_number",
             "group",
             "group_name",
@@ -76,9 +78,19 @@ class StudentPublicProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = StudentProfile
         fields = [
+            "id",
+            "student_number",
+            "group",
             "group_name",
             "telegram",
             "bio",
+        ]
+
+        read_only_fields = [
+            "id",
+            "student_number",
+            "group",
+            "group_name",
         ]
 
 
@@ -91,6 +103,7 @@ class TeacherProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = TeacherProfile
         fields = [
+            "id",
             "department",
             "department_name",
             "academic_title",
@@ -99,12 +112,17 @@ class TeacherProfileSerializer(serializers.ModelSerializer):
         ]
 
         read_only_fields = [
+            "id",
             "department",
             "department_name",
         ]
 
 
 class UserListSerializer(serializers.ModelSerializer):
+    teacher_profile_id = serializers.SerializerMethodField()
+    teacher_department_name = serializers.SerializerMethodField()
+    teacher_academic_title = serializers.SerializerMethodField()
+
     class Meta:
         model = User
         fields = [
@@ -115,7 +133,156 @@ class UserListSerializer(serializers.ModelSerializer):
             "role",
             "is_active",
             "is_blocked",
+            "is_superuser",
+            "date_joined",
+            "teacher_profile_id",
+            "teacher_department_name",
+            "teacher_academic_title",
         ]
+
+        read_only_fields = [
+            "id",
+            "email",
+            "first_name",
+            "last_name",
+            "role",
+            "is_active",
+            "is_blocked",
+            "is_superuser",
+            "date_joined",
+            "teacher_profile_id",
+            "teacher_department_name",
+            "teacher_academic_title",
+        ]
+
+    @staticmethod
+    def _teacher_profile(obj):
+        try:
+            return obj.teacher_profile
+        except TeacherProfile.DoesNotExist:
+            return None
+
+    def get_teacher_profile_id(self, obj):
+        profile = self._teacher_profile(obj)
+        return profile.id if profile is not None else None
+
+    def get_teacher_department_name(self, obj):
+        profile = self._teacher_profile(obj)
+
+        if profile is None or profile.department is None:
+            return None
+
+        return profile.department.name
+
+    def get_teacher_academic_title(self, obj):
+        profile = self._teacher_profile(obj)
+
+        if profile is None:
+            return None
+
+        return profile.academic_title
+
+
+class AdminUserCreateSerializer(serializers.ModelSerializer):
+    """
+    Creates staff accounts managed by an administrator.
+
+    Students are intentionally excluded because they use the public
+    registration flow and receive a StudentProfile there.
+    """
+
+    password = serializers.CharField(
+        write_only=True,
+    )
+
+    role = serializers.ChoiceField(
+        choices=[
+            User.Role.TEACHER,
+            User.Role.ACADEMIC_MANAGER,
+            User.Role.ADMIN,
+        ]
+    )
+
+    teacher_department = serializers.PrimaryKeyRelatedField(
+        queryset=Department.objects.all(),
+        required=False,
+        allow_null=True,
+        write_only=True,
+    )
+
+    academic_title = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        write_only=True,
+    )
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "email",
+            "password",
+            "first_name",
+            "last_name",
+            "role",
+            "teacher_department",
+            "academic_title",
+        ]
+
+        read_only_fields = [
+            "id",
+        ]
+
+    def validate_password(self, value):
+        validate_password(value)
+        return value
+
+    def validate(self, attrs):
+        role = attrs.get("role")
+        department = attrs.get("teacher_department")
+
+        if (
+            role == User.Role.TEACHER
+            and department is None
+        ):
+            raise serializers.ValidationError(
+                {
+                    "teacher_department":
+                        "Department is required for a teacher account."
+                }
+            )
+
+        return attrs
+
+    @transaction.atomic
+    def create(self, validated_data):
+        department = validated_data.pop(
+            "teacher_department",
+            None,
+        )
+
+        academic_title = validated_data.pop(
+            "academic_title",
+            "",
+        )
+
+        password = validated_data.pop(
+            "password"
+        )
+
+        user = User.objects.create_user(
+            password=password,
+            **validated_data,
+        )
+
+        if user.role == User.Role.TEACHER:
+            TeacherProfile.objects.create(
+                user=user,
+                department=department,
+                academic_title=academic_title,
+            )
+
+        return user
 
 
 class UserDetailSerializer(serializers.ModelSerializer):
@@ -306,6 +473,19 @@ class UserDetailSerializer(serializers.ModelSerializer):
 
 
 class StudentPublicSerializer(serializers.ModelSerializer):
+    student_profile_id = serializers.IntegerField(
+        source="student_profile.id",
+        read_only=True,
+    )
+
+    student_number = serializers.CharField(
+        source="student_profile.student_number",
+        read_only=True,
+    )
+
+    group_id = serializers.SerializerMethodField()
+    group_name = serializers.SerializerMethodField()
+
     student_profile = StudentPublicProfileSerializer(
         read_only=True,
     )
@@ -316,9 +496,149 @@ class StudentPublicSerializer(serializers.ModelSerializer):
             "id",
             "first_name",
             "last_name",
+            "student_profile_id",
+            "student_number",
+            "group_id",
+            "group_name",
             "student_profile",
         ]
 
+    def get_group_id(self, obj):
+        try:
+            return obj.student_profile.group_id
+        except StudentProfile.DoesNotExist:
+            return None
+
+    def get_group_name(self, obj):
+        try:
+            group = obj.student_profile.group
+        except StudentProfile.DoesNotExist:
+            return None
+
+        return group.name if group else None
+
+
+class StudentAcademicManagerSerializer(serializers.ModelSerializer):
+    """
+    Full student information available to an academic manager.
+
+    User.id and StudentProfile.id are intentionally exposed as different
+    fields because Grade.student references StudentProfile, not User.
+    """
+
+    student_profile_id = serializers.SerializerMethodField()
+    student_number = serializers.SerializerMethodField()
+    group_id = serializers.SerializerMethodField()
+    group_name = serializers.SerializerMethodField()
+    date_of_birth = serializers.SerializerMethodField()
+    phone_number = serializers.SerializerMethodField()
+    telegram = serializers.SerializerMethodField()
+    bio = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "email",
+            "first_name",
+            "last_name",
+            "student_profile_id",
+            "student_number",
+            "group_id",
+            "group_name",
+            "date_of_birth",
+            "phone_number",
+            "telegram",
+            "bio",
+        ]
+
+    @staticmethod
+    def _profile(obj):
+        try:
+            return obj.student_profile
+        except StudentProfile.DoesNotExist:
+            return None
+
+    def get_student_profile_id(self, obj):
+        profile = self._profile(obj)
+        return profile.id if profile is not None else None
+
+    def get_student_number(self, obj):
+        profile = self._profile(obj)
+        return profile.student_number if profile is not None else None
+
+    def get_group_id(self, obj):
+        profile = self._profile(obj)
+        return profile.group_id if profile is not None else None
+
+    def get_group_name(self, obj):
+        profile = self._profile(obj)
+
+        if profile is None or profile.group is None:
+            return None
+
+        return profile.group.name
+
+    def get_date_of_birth(self, obj):
+        profile = self._profile(obj)
+        return profile.date_of_birth if profile is not None else None
+
+    def get_phone_number(self, obj):
+        profile = self._profile(obj)
+        return profile.phone_number if profile is not None else None
+
+    def get_telegram(self, obj):
+        profile = self._profile(obj)
+        return profile.telegram if profile is not None else None
+
+    def get_bio(self, obj):
+        profile = self._profile(obj)
+        return profile.bio if profile is not None else None
+
+
+class StudentAcademicUpdateSerializer(serializers.ModelSerializer):
+    """
+    Academic-manager editable part of StudentProfile.
+
+    Personal fields are intentionally not included here.
+    """
+
+    group = serializers.PrimaryKeyRelatedField(
+        queryset=StudentGroup.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = StudentProfile
+        fields = [
+            "student_number",
+            "group",
+        ]
+
+    def validate_student_number(self, value):
+        value = str(value).strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                "Student number cannot be empty."
+            )
+
+        queryset = StudentProfile.objects.filter(
+            student_number=value
+        )
+
+        if self.instance is not None:
+            queryset = queryset.exclude(
+                pk=self.instance.pk
+            )
+
+        if queryset.exists():
+            raise serializers.ValidationError(
+                "A student with this number already exists."
+            )
+
+        return value
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(

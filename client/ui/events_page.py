@@ -1,3 +1,4 @@
+from html import escape
 from datetime import datetime, timezone
 
 from PySide6.QtCore import Qt
@@ -12,10 +13,6 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QVBoxLayout,
     QWidget,
-)
-
-from ui.event_dialog import (
-    EventDetailsDialog,
 )
 
 
@@ -42,7 +39,6 @@ class EventsPage(QWidget):
 
         self.events = []
         self.selected_filter = None
-        self._event_dialog = None
 
         self.setObjectName(
             "eventsPage"
@@ -784,14 +780,164 @@ class EventsPage(QWidget):
         event,
     ):
         try:
-            if self._event_dialog is None:
-                self._event_dialog = EventDetailsDialog(
-                    parent=self.window(),
-                )
+            event = (
+                event
+                if isinstance(event, dict)
+                else {}
+            )
 
-            self._event_dialog.show_event(
+            title = str(
+                event.get("title")
+                or "University event"
+            )
+
+            category = self._format_category(
+                event.get("category")
+            )
+
+            starts_at = self._format_datetime(
+                event.get("starts_at")
+            )
+
+            ends_value = event.get(
+                "ends_at"
+            )
+
+            ends_at = (
+                self._format_datetime(
+                    ends_value
+                )
+                if ends_value
+                else "Not specified"
+            )
+
+            location = str(
+                event.get("location")
+                or "Not specified"
+            )
+
+            description = str(
+                event.get("description")
+                or "No description."
+            )
+
+            is_important = self._is_important(
                 event
             )
+
+            safe_title = escape(title)
+            safe_category = escape(category)
+            safe_starts = escape(starts_at)
+            safe_ends = escape(ends_at)
+            safe_location = escape(location)
+            safe_description = escape(description).replace(
+                "\n",
+                "<br>",
+            )
+
+            priority_badge = (
+                "<span style='color:#FFFFFF; "
+                "background-color:#B8152E; "
+                "font-size:9px; font-weight:700;'>"
+                "&nbsp;&nbsp; IMPORTANT &nbsp;&nbsp;</span>"
+                if is_important
+                else
+                "<span style='color:#CDB7BC; "
+                "font-size:9px; font-weight:600;'>"
+                "STANDARD EVENT</span>"
+            )
+
+            details_html = f"""
+            <div style="font-family:'Segoe UI'; color:#FFFFFF;">
+                <div style="margin-bottom:8px;">
+                    <span style="color:#FF6677; font-size:10px; font-weight:700;">
+                        {safe_category.upper()}
+                    </span>
+                    &nbsp;&nbsp;
+                    {priority_badge}
+                </div>
+
+                <div style="font-size:24px; font-weight:700; color:#FFFFFF; margin-top:8px; margin-bottom:18px;">
+                    {safe_title}
+                </div>
+
+                <table cellspacing="0" cellpadding="0" width="100%">
+                    <tr>
+                        <td width="50%" style="padding-right:24px; padding-bottom:16px;">
+                            <div style="color:#FF596B; font-size:9px; font-weight:700;">STARTS</div>
+                            <div style="color:#FFFFFF; font-size:12px; margin-top:4px;">{safe_starts}</div>
+                        </td>
+                        <td width="50%" style="padding-bottom:16px;">
+                            <div style="color:#FF596B; font-size:9px; font-weight:700;">ENDS</div>
+                            <div style="color:#FFFFFF; font-size:12px; margin-top:4px;">{safe_ends}</div>
+                        </td>
+                    </tr>
+                </table>
+
+                <div style="color:#FF596B; font-size:9px; font-weight:700; margin-top:2px;">LOCATION</div>
+                <div style="color:#FFFFFF; font-size:12px; margin-top:4px; margin-bottom:18px;">
+                    {safe_location}
+                </div>
+
+                <div style="color:#FF596B; font-size:9px; font-weight:700;">DESCRIPTION</div>
+                <div style="color:#E7D4D8; font-size:11px; margin-top:6px;">
+                    {safe_description}
+                </div>
+            </div>
+            """
+
+            dialog = QMessageBox(self)
+
+            dialog.setObjectName(
+                "eventMessageBox"
+            )
+
+            dialog.setIcon(
+                QMessageBox.Icon.NoIcon
+            )
+
+            dialog.setWindowTitle(
+                "Event details"
+            )
+
+            dialog.setTextFormat(
+                Qt.TextFormat.RichText
+            )
+
+            dialog.setText(
+                details_html
+            )
+
+            dialog.setStandardButtons(
+                QMessageBox.StandardButton.Ok
+            )
+
+            close_button = dialog.button(
+                QMessageBox.StandardButton.Ok
+            )
+
+            if close_button is not None:
+                close_button.setText(
+                    "Close"
+                )
+
+                close_button.setObjectName(
+                    "eventMessageCloseButton"
+                )
+
+                close_button.setFixedSize(
+                    120,
+                    40,
+                )
+
+            for label in dialog.findChildren(
+                QLabel
+            ):
+                label.setMinimumWidth(
+                    560
+                )
+
+            dialog.exec()
 
         except Exception as error:
             QMessageBox.critical(
@@ -799,7 +945,7 @@ class EventsPage(QWidget):
                 "Event details",
                 (
                     "Could not open event details.\n\n"
-                    f"{error}"
+                    f"{type(error).__name__}: {error}"
                 ),
             )
 
